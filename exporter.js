@@ -1,7 +1,7 @@
 import {
   Input, ALL_FORMATS, BlobSource, VideoSampleSink, AudioBufferSink,
   Output, BufferTarget, Mp4OutputFormat, CanvasSource, AudioBufferSource, Quality
-} from 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs';
+} from './mediabunny.min.mjs';
 
 const RATE = 30;
 const AUDIO_RATE = 48000;
