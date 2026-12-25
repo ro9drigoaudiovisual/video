@@ -4,7 +4,6 @@ import {
 } from './mediabunny.min.mjs';
 import { registerAacEncoder } from './mediabunny-aac-encoder.mjs';
 
-const RATE = 30;
 const AUDIO_RATE = 48000;
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 
@@ -22,6 +21,7 @@ export async function renderProject({ media, clips, tracks, width, height, fit, 
     if (videoTrack && !await videoTrack.canDecode()) throw Error('No se puede decodificar ' + item.name);
     if (audioTrack && !await audioTrack.canDecode()) throw Error('No se puede decodificar el audio de ' + item.name);
     assetMap.set(id, {
+      track: videoTrack,
       video: videoTrack ? new VideoSampleSink(videoTrack) : null,
       audio: audioTrack && await audioTrack.canDecode() ? new AudioBufferSink(audioTrack) : null
     });
@@ -31,6 +31,12 @@ export async function renderProject({ media, clips, tracks, width, height, fit, 
   canvas.height = height;
   const ctx = canvas.getContext('2d', { alpha: false });
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() });
+  const firstVideo = clips.filter(c => tracks.find(t => t.id === c.trackId)?.type === 'video')
+    .sort((a, b) => a.start - b.start)[0];
+  if (!firstVideo) throw Error('Añade un vídeo a la línea de tiempo.');
+  const metrics = await assetMap.get(firstVideo.mediaId).track.computeFrameRateMetrics();
+  const fps = metrics.bestGuessFrameRate;
+  const rate = Number.isFinite(fps) && fps > 0 && fps <= 120 ? fps : 30;
   const videoSource = new CanvasSource(canvas, { codec: 'avc', quality: new Quality('high') });
   output.addVideoTrack(videoSource);
   const hasAudio = clips.some(c => assetMap.get(c.mediaId)?.audio && !tracks.find(t => t.id === c.trackId)?.muted);
@@ -41,10 +47,10 @@ export async function renderProject({ media, clips, tracks, width, height, fit, 
   if (audioSource) output.addAudioTrack(audioSource);
   await output.start();
   const trackIndex = id => tracks.findIndex(t => t.id === id);
-  const frameCount = Math.ceil(duration * RATE);
+  const frameCount = Math.ceil(duration * rate - 1e-6);
   try {
     for (let i = 0; i < frameCount; i++) {
-      const t = i / RATE;
+      const t = i / rate;
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, width, height);
       const visible = clips.filter(c => {
@@ -62,7 +68,7 @@ export async function renderProject({ media, clips, tracks, width, height, fit, 
         sample.draw(ctx, (width-dw)/2, (height-dh)/2, dw, dh);
         sample.close();
       }
-      await videoSource.add(t, Math.min(1/RATE, duration-t));
+      await videoSource.add(t, Math.min(1/rate, duration-t));
       if (i % 30 === 0) onProgress(Math.round(i/frameCount*85));
     }
     videoSource.close();
