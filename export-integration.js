@@ -1,4 +1,4 @@
-import { renderProject } from './exporter.js';
+import { renderProject } from './exporter.js?v=source-fps';
 
 const button = document.getElementById('confirmExport');
 const exportButton = document.getElementById('exportBtn');
