@@ -1,7 +1,8 @@
 import {
   Input, ALL_FORMATS, BlobSource, VideoSampleSink, AudioBufferSink,
-  Output, BufferTarget, Mp4OutputFormat, CanvasSource, AudioBufferSource, Quality
+  Output, BufferTarget, Mp4OutputFormat, CanvasSource, AudioBufferSource, Quality, canEncodeAudio
 } from './mediabunny.min.mjs';
+import { registerAacEncoder } from './mediabunny-aac-encoder.mjs';
 
 const RATE = 30;
 const AUDIO_RATE = 48000;
@@ -33,6 +34,9 @@ export async function renderProject({ media, clips, tracks, width, height, fit, 
   const videoSource = new CanvasSource(canvas, { codec: 'avc', quality: new Quality('high') });
   output.addVideoTrack(videoSource);
   const hasAudio = clips.some(c => assetMap.get(c.mediaId)?.audio && !tracks.find(t => t.id === c.trackId)?.muted);
+  if (hasAudio && !await canEncodeAudio('aac', {
+    numberOfChannels: 2, sampleRate: AUDIO_RATE, quality: new Quality('high')
+  })) registerAacEncoder();
   const audioSource = hasAudio ? new AudioBufferSource({ codec: 'aac', quality: new Quality('high') }) : null;
   if (audioSource) output.addAudioTrack(audioSource);
   await output.start();
