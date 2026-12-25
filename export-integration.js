@@ -5,6 +5,9 @@ const exportButton = document.getElementById('exportBtn');
 const note = document.getElementById('exportNote');
 const modal = document.getElementById('exportDialog');
 note.textContent = 'MP4 · render fotograma a fotograma. Puede tardar más que la duración del vídeo.';
+exportButton.addEventListener('click', () => {
+  note.textContent = 'MP4 · render fotograma a fotograma. Puede tardar más que la duración del vídeo.';
+});
 button.onclick = async (event) => {
   event.preventDefault();
   if (exportButton.disabled) return;
