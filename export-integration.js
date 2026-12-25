@@ -30,7 +30,10 @@ button.onclick = async (event) => {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    window.toast('MP4 exportado. ' + Math.round(blob.size/1048576) + ' MB');
+    const size = blob.size >= 1048576
+      ? (blob.size / 1048576).toFixed(1) + ' MB'
+      : Math.round(blob.size / 1024) + ' KB';
+    window.toast('MP4 exportado. ' + size);
   } catch (error) {
     console.error(error);
     window.toast('Exportación detenida: ' + (error?.message || error));
