@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Video Editor</title>
+<style>
+:root{--bg:#121316;--panel:#1b1d22;--line:#30343d;--accent:#65d6b0;--text:#f4f6f8;--muted:#9aa3ad}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:manipulation}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:10px 13px;background:#292d35;color:var(--text);cursor:pointer}button:hover{background:#383e48}button.primary{background:var(--accent);color:#09231c;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#17191d;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:18px}.brand span{color:var(--accent)}.tools{display:flex;gap:8px;align-items:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:minmax(390px,58vh) auto;gap:12px;padding:12px;max-width:1500px;margin:auto}
+.viewer{background:#090a0c;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:320px}
+.stage{height:92%;max-width:92%;aspect-ratio:16/9;background:#000;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 35px #0008}
+.stage.vertical{aspect-ratio:9/16;height:92%;max-height:100%;max-width:70%}.stage.square{aspect-ratio:1}
+video{width:100%;height:100%;object-fit:contain;background:#000}.empty{position:absolute;color:var(--muted);text-align:center;padding:25px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto}.panel h3{margin:0 0 14px}.field{margin:14px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input[type=file]{width:100%;font-size:12px}.field select,.field input[type=number]{width:100%;background:#252932;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px}
+.range{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center}.range input[type=range]{width:100%}.range output{color:var(--muted);font-variant-numeric:tabular-nums}
+.timeline{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.timeline-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.track{height:76px;border:1px dashed #4c5360;border-radius:9px;position:relative;background:#14161a;overflow:hidden}.clip{position:absolute;left:0;right:0;top:8px;bottom:8px;border-radius:7px;background:linear-gradient(135deg,#266d67,#398b82);padding:10px;color:#fff;display:flex;align-items:center;gap:9px}.clip small{color:#d4fff5}.playhead{height:100%;width:2px;background:#ffcf59;position:absolute;left:0;top:0;pointer-events:none}.transport{display:flex;align-items:center;gap:8px;margin-top:12px}.time{font-variant-numeric:tabular-nums;color:var(--muted);min-width:100px}.hint{color:var(--muted);font-size:12px;line-height:1.45}.export{border-top:1px solid var(--line);margin-top:18px;padding-top:15px}.status{margin-top:8px;font-size:12px;color:var(--muted)}
+@media(max-width:800px){header{padding:0 10px}.tools button:not(.primary){display:none}main{display:flex;flex-direction:column;padding:8px}.viewer{min-height:48vh}.stage{height:90%;max-width:92%}.stage.vertical{height:90%;max-width:70%}.panel{order:2}.timeline{order:3}.timeline-head{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div class="brand"><span>●</span> Video Editor</div><div class="tools"><button id="newBtn">Nuevo</button><button id="saveBtn">Guardar proyecto</button><button class="primary" id="exportBtn">Exportar MP4</button></div></header>
+<main>
+<section class="viewer"><div id="stage" class="stage"><video id="video" playsinline></video><div id="empty" class="empty">Carga un vídeo para empezar<br><small>También puedes usar el editor en iPad</small></div></div></section>
+<aside class="panel">
+<h3>Proyecto</h3>
+<div class="field"><label>Medio principal</label><input id="file" type="file" accept="video/*"></div>
+<div class="field"><label>Formato del visor y exportación</label><select id="orientation"><option value="landscape">Horizontal · 16:9</option><option value="portrait">Vertical · 9:16</option><option value="square">Cuadrado · 1:1</option></select></div>
+<div class="field"><label>Ajuste de imagen</label><select id="fit"><option value="contain">Encajar completo</option><option value="cover">Rellenar visor</option></select></div>
+<h3>Recorte</h3>
+<div class="field"><label>Inicio</label><div class="range"><input id="start" type="range" min="0" max="0" step=".01" value="0"><output id="startOut">00:00</output></div></div>
+<div class="field"><label>Fin</label><div class="range"><input id="end" type="range" min="0" max="0" step=".01" value="0"><output id="endOut">00:00</output></div></div>
+<div class="export"><h3>Exportación</h3><p class="hint">Renderiza el tramo seleccionado desde el navegador. El editor intentará usar MP4; si Safari/iPad no ofrece ese códec, descargará WebM para no bloquear el trabajo.</p><button class="primary" id="exportSide">Exportar vídeo</button><div id="status" class="status">Listo.</div></div>
+</aside>
+<section class="timeline"><div class="timeline-head"><strong>Línea de tiempo</strong><span class="hint">Arrastra los controles de recorte para definir el fragmento</span></div><div class="track"><div class="clip"><strong id="clipName">Sin vídeo</strong><small id="clipDuration">00:00</small></div><div id="playhead" class="playhead"></div></div><div class="transport"><button id="play">▶︎ Reproducir</button><button id="stop">■ Parar</button><span id="clock" class="time">00:00 / 00:00</span></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), video=$('video'), stage=$('stage'), file=$('file'), start=$('start'), end=$('end');
+let sourceUrl=null, exporting=false;
+const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')};
+function setStatus(t){$('status').textContent=t}
+function update(){const d=video.duration||0;start.max=end.max=d; if(Number(end.value)<=0)end.value=d; if(Number(start.value)>=Number(end.value))start.value=0;$('startOut').textContent=fmt(start.value);$('endOut').textContent=fmt(end.value);$('clock').textContent=fmt(video.currentTime)+' / '+fmt(d);$('clipDuration').textContent=fmt(Math.max(0,end.value-start.value));$('playhead').style.left=(d?video.currentTime/d*100:0)+'%'}
+file.onchange=()=>{const f=file.files[0];if(!f)return;if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(f);video.src=sourceUrl;video.load();$('empty').style.display='none';$('clipName').textContent=f.name;setStatus('Vídeo cargado localmente.');video.onloadedmetadata=()=>{start.value=0;end.value=video.duration;update()}}
+$('orientation').onchange=e=>{stage.className='stage '+(e.target.value==='landscape'?'':e.target.value);update()}
+$('fit').onchange=e=>video.style.objectFit=e.target.value
+start.oninput=()=>{if(Number(start.value)>Number(end.value)-.05)start.value=Math.max(0,Number(end.value)-.05);if(video.currentTime<start.value||video.currentTime>end.value)video.currentTime=start.value;update()}
+end.oninput=()=>{if(Number(end.value)<Number(start.value)+.05)end.value=Number(start.value)+.05;update()}
+video.ontimeupdate=()=>{if(video.currentTime>=Number(end.value)){video.pause();video.currentTime=Number(start.value)}update()}
+$('play').onclick=()=>{if(video.currentTime<Number(start.value)||video.currentTime>=Number(end.value))video.currentTime=Number(start.value);video.play()}
+$('stop').onclick=()=>{video.pause();video.currentTime=Number(start.value);update()}
+$('newBtn').onclick=()=>{if(confirm('¿Crear un proyecto nuevo?'))location.reload()}
+$('saveBtn').onclick=()=>{const data={orientation:$('orientation').value,fit:$('fit').value,start:start.value,end:end.value,name:$('clipName').textContent};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='proyecto-video.json';a.click()}
+async function exportVideo(){if(!video.src||!video.duration){setStatus('Carga primero un vídeo.');return}if(exporting)return;exporting=true;$('exportBtn').disabled=$('exportSide').disabled=true;setStatus('Preparando exportación…');const canvas=document.createElement('canvas'), o=$('orientation').value;canvas.width=o==='portrait'?720:o==='square'?720:1280;canvas.height=o==='portrait'?1280:o==='square'?720:720;const ctx=canvas.getContext('2d');const stream=canvas.captureStream(30);const mime=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';if(!mime){setStatus('Este navegador no permite exportación directa.');exporting=false;return}const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.onstop=()=>{const ext=mime.includes('mp4')?'mp4':'webm';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:mime}));a.download='video-exportado.'+ext;a.click();setStatus(ext==='mp4'?'MP4 exportado correctamente.':'El navegador no admite MP4; se ha descargado WebM.');exporting=false;$('exportBtn').disabled=$('exportSide').disabled=false};const old=video.currentTime;video.currentTime=Number(start.value);await new Promise(r=>video.currentTime=Number(start.value)||r());rec.start();video.play();function draw(){if(video.paused||video.currentTime>=Number(end.value)){video.pause();rec.stop();return}ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/video.videoWidth,canvas.height/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;ctx.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);requestAnimationFrame(draw)}draw()}
+$('exportBtn').onclick=exportVideo;$('exportSide').onclick=exportVideo;video.ontimeupdate=()=>{if(video.currentTime>=Number(end.value)){video.pause();video.currentTime=Number(start.value)}update()};update();
+</script></body></html>
