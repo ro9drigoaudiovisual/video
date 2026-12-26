@@ -14,22 +14,76 @@ header{height:60px;background:#17191e;border-bottom:1px solid var(--line);displa
 @media(max-width:850px){header{padding:0 9px}.head-actions button:not(.primary){display:none}.workspace{display:flex;flex-direction:column;padding:8px}.media-panel{order:1;min-height:175px;max-height:275px}.media-list{display:flex;overflow-x:auto}.media-item{min-width:142px}.thumb{height:58px}.viewer{order:2;min-height:43vh}.timeline{order:3}.stage{height:90%;max-width:94%}.stage.portrait{height:90%;max-width:68%}.timeline-top{align-items:flex-start;flex-direction:column}.timeline-tools{width:100%;justify-content:space-between}.track-head{width:94px;min-width:94px}.track-row{height:84px}.hint{display:none}.format-control{top:10px;right:10px}}
 .stage canvas{width:100%;height:100%;display:block;background:#000;object-fit:contain}.format-control{display:flex;gap:7px}.format-control select{max-width:160px}.track-content{flex:none!important}.track-head{position:sticky;left:0}.transport label{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--muted)}.transport select,.transport input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px}.transport{flex-wrap:wrap}.handle{touch-action:none!important;user-select:none;-webkit-user-select:none}.clip{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.clip.dragging{z-index:6;cursor:grabbing;box-shadow:0 6px 22px #0009,0 0 0 2px var(--yellow)}.track-row.drop-target .track-content{background:#1c302d}.timeline-help{color:var(--muted);font-size:11px;margin:-2px 0 9px}.track-head button[aria-pressed=true]{background:#653d44;color:#fff}.track-head .hide-btn[aria-pressed=true]{background:#343b50;color:#fff}dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);width:min(92vw,420px);padding:22px}dialog::backdrop{background:#000a}dialog label{display:grid;gap:8px;margin:16px 0}dialog select{background:var(--panel2);color:var(--text);padding:9px;border:1px solid var(--line);border-radius:8px}dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0}#exportNote{color:var(--muted);font-size:12px}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#283730;color:#fff;padding:9px 15px;border-radius:9px;z-index:20;display:none}@media(max-width:850px){.format-control{left:9px;right:9px;justify-content:flex-end}.format-control select{max-width:48%;font-size:12px}.timeline-tools{flex-wrap:wrap;justify-content:flex-start!important}.handle{width:34px}.handle:after{left:14px}}
 .ruler{background:#15171d}.ruler span:before{content:"";position:absolute;left:-4px;top:-5px;height:27px;border-left:1px solid #343944}
+.workspace{grid-template-areas:"media viewer" "timeline timeline";grid-template-columns:minmax(260px,300px) minmax(0,1fr);grid-template-rows:clamp(370px,52vh,610px) auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.media-panel{grid-area:media;grid-row:auto}.media-actions{padding:10px}.dropzone{padding:12px 10px}.dropzone strong{display:none}
+.media-panel.over{border-color:var(--accent)}
+.panel-buttons{display:flex;gap:6px}.media-toggle{display:none}
+.viewer{grid-area:viewer;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.viewer-toolbar{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#171a20}
+.viewer-toolbar strong{font-size:13px}.viewer-toolbar .format-control{position:static;display:flex;justify-content:flex-end;gap:8px;min-width:0}
+.viewer-toolbar .format-control select{max-width:190px;min-height:36px;padding:6px 8px}
+.viewer-screen{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden;background:#090a0c}
+.viewer-screen .stage,.viewer-screen .stage.portrait{height:100%;max-width:100%}
+.viewer-transport{min-height:54px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--line);background:#171a20}
+.viewer-playback{display:flex;gap:8px}.viewer-playback button{min-width:108px;min-height:40px;padding:7px 10px}.viewer-label{text-align:right;color:var(--muted);font-size:11px}
+.timeline{grid-area:timeline;grid-column:auto;min-height:0}.timeline-scroll{max-height:min(46vh,500px);overflow:auto;overscroll-behavior:contain}
+.ruler{position:sticky;top:0;z-index:8}.transport{margin:0 0 10px}
+@media(max-width:900px){
+  .workspace{display:flex;flex-direction:column;gap:10px;padding:10px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .viewer{order:1;height:clamp(320px,45vh,490px);min-height:0}
+  .viewer-screen .stage,.viewer-screen .stage.portrait{height:100%;max-width:100%}
+  .media-panel{order:2;height:190px;min-height:0;max-height:none}
+  .media-toggle{display:inline-flex;align-items:center}
+  .media-panel.collapsed{height:48px}.media-panel.collapsed .media-list{display:none}
+  .media-actions{display:none}.media-list{display:flex;flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;gap:8px;padding:8px}
+  .media-item{flex:0 0 246px;min-width:0;height:118px;display:grid;grid-template-columns:76px minmax(0,1fr)}
+  .thumb{height:100%}.media-meta{padding:6px}.media-track{margin-top:3px;padding:4px}.add-media{margin-top:3px;padding:4px}
+  .media-empty{align-self:center;text-align:left;padding:8px}
+  .timeline{order:3}.timeline-scroll{max-height:43vh;min-height:185px}
+}
+@media(max-width:600px){
+  header{height:54px}.brand{font-size:16px}.head-actions button{min-height:40px}
+  .workspace{gap:8px;padding:7px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .viewer{height:clamp(290px,39svh,390px)}
+  .viewer:has(.stage.portrait){height:clamp(380px,55svh,510px)}
+  .viewer-toolbar{min-height:48px;padding:6px 9px}.viewer-toolbar strong{font-size:12px}
+  .viewer-toolbar .format-control{flex:1;gap:5px}.viewer-toolbar .format-control select{max-width:45%;font-size:11px;min-height:34px;padding:5px}
+  .viewer-screen{padding:8px}.viewer-transport{grid-template-columns:auto 1fr;min-height:50px;padding:5px 9px}
+  .viewer-playback{justify-content:flex-end;gap:5px}.viewer-playback button{min-width:0;min-height:40px;padding:6px 9px;font-size:12px}
+  .viewer-label{display:none}.viewer-transport .timecode{font-size:11px}
+  .media-panel{height:163px}.panel-title{padding:8px 10px}.panel-title h2{font-size:14px}
+  .media-list{padding:6px;gap:6px}.media-item{flex-basis:226px;height:106px;grid-template-columns:66px minmax(0,1fr)}
+  .media-meta{padding:4px 5px}.media-name{font-size:11px}.media-duration{font-size:10px;margin-top:1px}
+  .media-track{font-size:10px;padding:3px;margin-top:2px}.add-media{font-size:10px;padding:3px;margin-top:2px}
+  .timeline{padding:9px}.timeline-top{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px}
+  .timeline-tools{width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:6px}
+  .timeline-tools button{min-height:42px;white-space:nowrap;padding:7px 10px}
+  .timeline-help{font-size:10px;line-height:1.3;margin:0 0 8px}
+  .transport{gap:6px;align-items:flex-end;margin:0 0 9px}.transport label{font-size:11px}
+  .transport select,.transport input,.transport #moveClip{min-height:38px}
+  .transport .spacer{display:none}.transport #selectionInfo{margin-left:auto;font-size:11px}
+  .timeline-scroll{max-height:43svh;min-height:180px}
+}
 </style>
 </head>
 <body>
 <header><div class="brand"><b>●</b> Video Editor</div><div class="head-actions"><button id="newBtn">Nuevo</button><button id="saveBtn">Guardar</button><button class="primary" id="exportBtn">Exportar MP4</button></div></header>
 <div class="workspace">
 <aside class="media-panel">
-<div class="panel-title"><h2>Bandeja de medios</h2><button class="icon-btn" id="importBtn" title="Importar medios">＋</button></div>
+<div class="panel-title"><h2>Medios</h2><div class="panel-buttons"><button class="small-btn media-toggle" id="mediaToggle" aria-expanded="true" aria-controls="mediaList">Ocultar</button><button class="small-btn" id="importBtn" title="Importar medios" aria-label="Importar medios">＋ <span>Importar</span></button></div></div>
 <div class="media-actions"><div class="dropzone" id="dropzone"><strong>Importar medios</strong><button type="button" id="chooseFiles">Elegir archivos</button><input id="fileInput" type="file" accept="video/*,audio/*,image/*" multiple></div></div>
 <div class="media-list" id="mediaList"><div class="media-empty">Todavía no hay medios importados.</div></div>
 </aside>
-<section class="viewer"><div class="format-control"><select id="fit"><option value="contain">Ajustar</option><option value="cover">Rellenar</option><option value="stretch">Estirar</option></select><select id="orientation"><option value="landscape">Horizontal · 16:9</option><option value="portrait">Vertical · 9:16</option><option value="square">Cuadrado · 1:1</option></select></div><div class="stage" id="stage"><canvas id="preview"></canvas><div class="empty" id="empty"><strong>Carga un medio para empezar</strong>Importa un archivo y añádelo a la línea de tiempo</div></div></section>
+<section class="viewer">
+<div class="viewer-toolbar"><strong>Visor</strong><div class="format-control"><select id="fit" aria-label="Encuadre"><option value="contain">Ajustar</option><option value="cover">Rellenar</option><option value="stretch">Estirar</option></select><select id="orientation" aria-label="Formato"><option value="landscape">Horizontal · 16:9</option><option value="portrait">Vertical · 9:16</option><option value="square">Cuadrado · 1:1</option></select></div></div>
+<div class="viewer-screen"><div class="stage" id="stage"><canvas id="preview"></canvas><div class="empty" id="empty"><strong>Carga un medio para empezar</strong>Importa un archivo y añádelo a la línea de tiempo</div></div></div>
+<div class="viewer-transport"><span class="timecode" id="clock">00:00 / 00:00</span><div class="viewer-playback"><button id="playBtn">▶︎ Reproducir</button><button id="stopBtn">■ Parar</button></div><span class="viewer-label">Vista previa</span></div>
+</section>
 <section class="timeline">
-<div class="timeline-top"><strong>Línea de tiempo</strong><div class="timeline-tools"><button id="addVideoTrack" class="small-btn">＋ Vídeo</button><button id="addAudioTrack" class="small-btn">＋ Audio</button><button id="splitBtn">✂ Dividir</button><button id="deleteBtn" class="danger">Eliminar</button><span class="timecode" id="clock">00:00 / 00:00</span></div></div>
+<div class="timeline-top"><strong>Línea de tiempo</strong><div class="timeline-tools"><button id="addVideoTrack" class="small-btn">＋ Vídeo</button><button id="addAudioTrack" class="small-btn">＋ Audio</button><button id="splitBtn">✂ Dividir</button><button id="deleteBtn" class="danger">Eliminar</button></div></div>
 <div class="timeline-help">Arrastra el centro para mover un clip o cambiarlo de pista; los extremos lo recortan. Desliza el fondo para recorrer la línea.</div>
+<div class="transport"><label class="clip-control">Pista <select id="clipTrack"></select></label><label class="clip-control">Posición <input id="clipStart" type="number" min="0" step="0.1" value="0" style="width:72px"></label><button id="moveClip" class="small-btn">Mover clip</button><span class="spacer"></span><span class="timecode" id="selectionInfo">Sin selección</span></div>
 <div class="timeline-scroll" id="timelineScroll"><div class="ruler" id="ruler"></div><div class="tracks" id="tracks"></div></div>
-<div class="transport"><label class="clip-control">Pista <select id="clipTrack"></select></label><label class="clip-control">Posición <input id="clipStart" type="number" min="0" step="0.1" value="0" style="width:72px"></label><button id="moveClip" class="small-btn">Mover clip</button><button id="playBtn">▶︎ Reproducir</button><button id="stopBtn">■ Parar</button><span class="spacer"></span><span class="timecode" id="selectionInfo">Sin selección</span></div>
 </section>
 </div>
 <dialog id="exportDialog"><form method="dialog"><h2>Exportar vídeo</h2><label>Resolución <select id="resolution"></select></label><p id="exportNote"></p><menu><button value="cancel">Cancelar</button><button id="confirmExport" value="export" class="primary">Exportar</button></menu></form></dialog><div id="toast" role="status" aria-live="polite"></div>
@@ -185,5 +239,10 @@ syncMedia(true);
 await new Promise(resolve=>{function frame(now){playhead=Math.min(total(),(now-startTime)/1000);const current=videoAt(playhead);if(current?.id!==lastVisible){lastVisible=current?.id;if(current){const el=createElement(current);if(el.readyState<2){recorder.pause();playing=false;clips.forEach(c=>c.el?.pause());waitForFrame(current,playhead).then(()=>{startTime=performance.now()-playhead*1000;recorder.resume();playing=true;syncMedia(true);requestAnimationFrame(frame)}).catch(e=>{window.exportError=e;resolve()});return}}}syncMedia();paint(output,w,h,playhead);if(now-lastPreview>250){lastPreview=now;update()}if(playhead<total()&&exporting)requestAnimationFrame(frame);else resolve()}requestAnimationFrame(frame)});
 playing=false;clips.forEach(c=>c.el?.pause());if(window.exportError){const err=window.exportError;window.exportError=null;recorder.stop();await finished;throw err}recorder.stop();await finished;if(!parts.length||parts.reduce((n,p)=>n+p.size,0)<1000)throw Error('El navegador devolvió un archivo vacío.');const ext=mime.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(new Blob(parts,{type:mime})),link=document.createElement('a');link.href=url;link.download='video-linea-tiempo.'+ext;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Exportación terminada: '+ext.toUpperCase())}catch(e){console.error(e);toast('No se pudo exportar: '+e.message)}finally{exporting=false;playing=false;button.disabled=false;playhead=original;syncMedia(true);update()}}
 $('moveClip').onclick=moveSelected;$('chooseFiles').onclick=()=>$('fileInput').click();$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};const drop=$('dropzone');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');importFiles(e.dataTransfer.files)};$('orientation').onchange=e=>{$('stage').className='stage '+(e.target.value==='landscape'?'':e.target.value);update()};$('fit').onchange=update;$('addVideoTrack').onclick=()=>addTrack('video');$('addAudioTrack').onclick=()=>addTrack('audio');$('splitBtn').onclick=split;$('deleteBtn').onclick=deleteClip;$('playBtn').onclick=play;$('stopBtn').onclick=()=>stop();$('exportBtn').onclick=openExport;$('confirmExport').onclick=e=>{e.preventDefault();$('exportDialog').close();exportVideo()};$('newBtn').onclick=()=>{if(confirm('¿Crear un proyecto nuevo?'))location.reload()};$('saveBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tracks,clips,media:media.map(m=>({name:m.name,type:m.type})),orientation:$('orientation').value,fit:$('fit').value},null,2)],{type:'application/json'}));a.download='proyecto-video.json';a.click()};document.addEventListener('keydown',e=>{if(e.key==='b'||e.key==='B')split();if(e.key==='Delete')deleteClip()});renderMedia();renderTimeline();
+const mediaPanel=document.querySelector('.media-panel');
+$('mediaToggle').onclick=()=>{const collapsed=mediaPanel.classList.toggle('collapsed');$('mediaToggle').textContent=collapsed?'Mostrar':'Ocultar';$('mediaToggle').setAttribute('aria-expanded',String(!collapsed))};
+mediaPanel.ondragover=e=>{if(e.target.closest('#dropzone'))return;e.preventDefault();mediaPanel.classList.add('over')};
+mediaPanel.ondragleave=e=>{if(!mediaPanel.contains(e.relatedTarget))mediaPanel.classList.remove('over')};
+mediaPanel.ondrop=e=>{if(e.target.closest('#dropzone'))return;e.preventDefault();mediaPanel.classList.remove('over');importFiles(e.dataTransfer.files)};
 window.addEventListener("resize",()=>{const next=window.matchMedia("(max-width:850px)").matches?120:80;if(next!==PX){PX=next;renderTimeline()}});
 </script><script>window.getVideoEditorState=()=>({media,clips,tracks,width:Number($('resolution').value.split('x')[0]),height:Number($('resolution').value.split('x')[1]),fit:$('fit').value});</script><script type="module" src="./export-integration.js?v=source-fps-2"></script></body></html>
